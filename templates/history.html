@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}История проверок — Нормоконтроль PDF{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Локальная история проверок</h1>
+        <p class="subtitle">Все проверенные документы и сгенерированные PDF-отчёты с пометками</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">← Проверить документ</a>
+        {% if records %}
+            <form action="{{ url_for('history_clear') }}" method="POST"
+                  onsubmit="return confirm('Удалить всю историю проверок и все сохранённые PDF-отчёты?');">
+                <button type="submit" class="btn btn-danger">Стереть историю</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if not records %}
+    <div class="card empty-state">
+        <p>История проверок пока пуста.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Загрузить первый документ</a>
+    </div>
+{% else %}
+    <div class="card table-wrap">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Дата и время</th>
+                    <th>Документ</th>
+                    <th>Стандарт</th>
+                    <th>Страниц</th>
+                    <th>Результат</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in records %}
+                <tr>
+                    <td class="nowrap">{{ item.created_at }}</td>
+                    <td>
+                        <a href="{{ url_for('report_view', check_id=item.id) }}" class="doc-link">
+                            {{ item.original_filename }}
+                        </a>
+                    </td>
+                    <td>{{ item.profile_name }}</td>
+                    <td>{{ item.pages_checked }}</td>
+                    <td>
+                        {% if item.is_valid %}
+                            <span class="badge badge-ok">Соответствует</span>
+                        {% else %}
+                            <span class="badge badge-err">Замечаний: {{ item.total_problems }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="actions-cell">
+                        <a href="{{ url_for('report_view', check_id=item.id) }}" class="btn btn-small btn-secondary">
+                            Отчёт
+                        </a>
+                        {% if item.report_exists %}
+                            <a href="{{ url_for('download_report', check_id=item.id) }}" class="btn btn-small btn-primary">
+                                Скачать PDF
+                            </a>
+                        {% endif %}
+                        <form action="{{ url_for('history_delete', check_id=item.id) }}" method="POST" class="inline-form">
+                            <button type="submit" class="btn btn-small btn-danger-outline" title="Удалить запись">
+                                ✕
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{% endblock %}

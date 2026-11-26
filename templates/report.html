@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Отчёт: {{ record.original_filename }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="meta-line">
+            <span>Проверено: {{ record.created_at }}</span> •
+            <span>Стандарт: {{ record.profile_name }}</span> •
+            <span>Страниц: {{ record.pages_checked }}</span>
+        </div>
+        <h1>{{ record.original_filename }}</h1>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('download_report', check_id=record.id) }}" class="btn btn-primary">
+            ⬇ Скачать PDF-отчёт с пометками
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Проверить другой файл</a>
+    </div>
+</div>
+
+<div class="status-banner {% if record.is_valid %}status-ok{% else %}status-err{% endif %}">
+    {% if record.is_valid %}
+        <strong>Документ полностью соответствует требованиям стандарта!</strong>
+        <span>Нарушений оформления не обнаружено. Вы можете скачать итоговый PDF-отчёт.</span>
+    {% else %}
+        <strong>Требуется исправление замечаний (найдено проблемных участков: {{ record.total_problems }})</strong>
+        <span>В скачиваемом PDF-отчёте все проблемные места обведены красными рамками с номерами замечаний.</span>
+    {% endif %}
+</div>
+
+{% if record.category_counts %}
+<div class="card">
+    <h2>Распределение замечаний по категориям</h2>
+    <div class="stats-grid">
+        {% for category, count in record.category_counts.items() %}
+            <div class="stat-box">
+                <span class="stat-count">{{ count }}</span>
+                <span class="stat-label">{{ category }}</span>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if record.recommendations %}
+<div class="card">
+    <h2>Рекомендации по устранению замечаний</h2>
+    <ul class="rec-list">
+        {% for rec in record.recommendations %}
+            <li>{{ rec }}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+{% if record.problems %}
+<div class="card">
+    <div class="list-toolbar">
+        <h2>Подробный реестр замечаний ({{ record.problems | length }})</h2>
+        <input type="text" id="issueFilter" class="input-control filter-input"
+               placeholder="Фильтр по тексту, странице или типу ошибки...">
+    </div>
+
+    <div id="issuesContainer" class="issues-list">
+        {% for problem in record.problems %}
+        <div class="issue-card" data-search="страница {{ problem.page }} {{ problem.text | lower }} {{ problem.issues | join(' ') | lower }}">
+            <div class="issue-head">
+                <span class="issue-num">Замечание #{{ loop.index }}</span>
+                <span class="issue-page">Страница {{ problem.page }}</span>
+            </div>
+            <div class="issue-snippet">«{{ problem.text }}»</div>
+            <ul class="issue-details">
+                {% for iss in problem.issues %}
+                    {% if iss is iterable and iss is not string %}
+                        {% for sub in iss %}
+                            <li>{{ sub }}</li>
+                        {% endfor %}
+                    {% else %}
+                        <li>{{ iss }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    const filterInput = document.getElementById("issueFilter");
+    const cards = document.querySelectorAll(".issue-card");
+
+    filterInput.addEventListener("input", () => {
+        const q = filterInput.value.trim().toLowerCase();
+        cards.forEach(card => {
+            const text = card.getAttribute("data-search") || "";
+            card.style.display = text.includes(q) ? "" : "none";
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

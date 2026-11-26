@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Главная — Нормоконтроль PDF{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <div class="hero-header">
+        <div>
+            <h1>Автоматический нормоконтроль документации</h1>
+            <p class="subtitle">
+                Загрузите PDF-документ — система проверит поля, шрифты, абзацные отступы, заголовки,
+                таблицы, рисунки и список использованных источников.
+            </p>
+        </div>
+        <div class="profile-pill">
+            <span class="pill-label">Активный стандарт:</span>
+            <strong>{{ settings.name }}</strong>
+        </div>
+    </div>
+
+    <form id="uploadForm" action="{{ url_for('upload_document') }}" method="POST" enctype="multipart/form-data">
+        <label for="fileInput" id="dropZone" class="dropzone">
+            <input type="file" id="fileInput" name="document" accept=".pdf,application/pdf" hidden required>
+            <div class="dropzone-icon">📄</div>
+            <div class="dropzone-title">Перетащите PDF-файл сюда или нажмите для выбора</div>
+            <div class="dropzone-hint">Проверка запустится автоматически сразу после выбора файла (до 64 МБ)</div>
+            <span class="btn btn-primary">Выбрать файл с компьютера</span>
+        </label>
+    </form>
+
+    <div id="loadingOverlay" class="loading-box hidden">
+        <div class="spinner"></div>
+        <div>
+            <strong>Выполняется анализ документа...</strong>
+            <p>Проверяем структуру страниц, геометрию строк, таблицы и библиографию. Пожалуйста, подождите.</p>
+        </div>
+    </div>
+</section>
+
+<section class="nav-cards">
+    <a href="{{ url_for('settings_view') }}" class="nav-card">
+        <div class="nav-card-icon">⚙️</div>
+        <div>
+            <h3>Параметры проверки</h3>
+            <p>Просмотр и настройка шрифтов, размеров кегля, полей страницы, отступов и выбор стандарта (СТО 006-2025, ГОСТ 7.32, ЕСКД).</p>
+        </div>
+    </a>
+
+    <a href="{{ url_for('history_view') }}" class="nav-card">
+        <div class="nav-card-icon">🗂️</div>
+        <div>
+            <h3>Локальная история проверок ({{ history_count }})</h3>
+            <p>Просмотр ранее проверенных документов, повторное открытие отчётов, скачивание PDF с пометками и очистка истории.</p>
+        </div>
+    </a>
+</section>
+
+<script>
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const uploadForm = document.getElementById("uploadForm");
+    const loadingOverlay = document.getElementById("loadingOverlay");
+
+    function startUpload() {
+        if (!fileInput.files || fileInput.files.length === 0) return;
+        dropZone.classList.add("hidden");
+        loadingOverlay.classList.remove("hidden");
+        uploadForm.submit();
+    }
+
+    fileInput.addEventListener("change", startUpload);
+
+    ["dragenter", "dragover"].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            dropZone.classList.add("dragover");
+        });
+    });
+
+    ["dragleave", "drop"].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            dropZone.classList.remove("dragover");
+        });
+    });
+
+    dropZone.addEventListener("drop", e => {
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            fileInput.files = e.dataTransfer.files;
+            startUpload();
+        }
+    });
+</script>
+{% endblock %}

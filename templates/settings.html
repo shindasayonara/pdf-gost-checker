@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Параметры проверки — Нормоконтроль PDF{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Параметры нормоконтроля</h1>
+        <p class="subtitle">Настройка допусков, размеров шрифта, полей и активного нормативного профиля</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">← На главную</a>
+</div>
+
+<form action="{{ url_for('settings_view') }}" method="POST" class="settings-form">
+    <div class="card">
+        <h2>1. Базовый нормативный профиль</h2>
+        <div class="preset-row">
+            <select name="profile_id" class="input-control">
+                {% for pid, prof in profiles.items() %}
+                    <option value="{{ pid }}" {% if settings.profile_id == pid %}selected{% endif %}>
+                        {{ prof.name }} — {{ prof.description }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit" name="action" value="switch_preset" class="btn btn-secondary">
+                Загрузить пресет стандарта
+            </button>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>2. Шрифты и размеры кегля</h2>
+
+            <label class="field">
+                <span>Шрифты основного текста (через запятую)</span>
+                <input type="text" name="allowed_body_fonts" class="input-control"
+                       value="{{ settings.allowed_body_fonts | join(', ') }}">
+            </label>
+
+            <label class="field">
+                <span>Шрифты заголовков</span>
+                <input type="text" name="allowed_heading_fonts" class="input-control"
+                       value="{{ settings.allowed_heading_fonts | join(', ') }}">
+            </label>
+
+            <label class="field">
+                <span>Шрифты таблиц</span>
+                <input type="text" name="allowed_table_fonts" class="input-control"
+                       value="{{ settings.allowed_table_fonts | join(', ') }}">
+            </label>
+
+            <label class="field">
+                <span>Шрифты списка источников</span>
+                <input type="text" name="allowed_reference_fonts" class="input-control"
+                       value="{{ settings.allowed_reference_fonts | join(', ') }}">
+            </label>
+
+            <div class="grid-3">
+                <label class="field">
+                    <span>Кегль текста (pt)</span>
+                    <input type="number" step="0.1" name="body_font_size" class="input-control"
+                           value="{{ settings.body_font_size }}">
+                </label>
+                <label class="field">
+                    <span>Мин. кегль (pt)</span>
+                    <input type="number" step="0.1" name="min_font_size" class="input-control"
+                           value="{{ settings.min_font_size }}">
+                </label>
+                <label class="field">
+                    <span>Макс. кегль (pt)</span>
+                    <input type="number" step="0.1" name="max_font_size" class="input-control"
+                           value="{{ settings.max_font_size }}">
+                </label>
+            </div>
+
+            <div class="grid-3">
+                <label class="field">
+                    <span>Кегль заголовков (pt)</span>
+                    <input type="number" step="0.1" name="heading_font_size" class="input-control"
+                           value="{{ settings.heading_font_size }}">
+                </label>
+                <label class="field">
+                    <span>Кегль таблиц (pt)</span>
+                    <input type="number" step="0.1" name="table_title_font_size" class="input-control"
+                           value="{{ settings.table_title_font_size }}">
+                </label>
+                <label class="field">
+                    <span>Допуск кегля (pt)</span>
+                    <input type="number" step="0.05" name="font_size_tolerance" class="input-control"
+                           value="{{ settings.font_size_tolerance }}">
+                </label>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>3. Поля страницы, отступы и интервалы</h2>
+
+            <div class="grid-2">
+                <label class="field">
+                    <span>Левое поле (pt, 30 мм ≈ 85.0)</span>
+                    <input type="number" step="0.1" name="left_margin_pt" class="input-control"
+                           value="{{ settings.left_margin_pt }}">
+                </label>
+                <label class="field">
+                    <span>Правая граница (pt, 195 мм ≈ 553.0)</span>
+                    <input type="number" step="0.1" name="right_margin_pt" class="input-control"
+                           value="{{ settings.right_margin_pt }}">
+                </label>
+            </div>
+
+            <div class="grid-2">
+                <label class="field">
+                    <span>Абзацный отступ (pt, 1.25 см ≈ 35.4)</span>
+                    <input type="number" step="0.1" name="required_indent" class="input-control"
+                           value="{{ settings.required_indent }}">
+                </label>
+                <label class="field">
+                    <span>Допуск отступа (pt)</span>
+                    <input type="number" step="0.5" name="indent_tolerance" class="input-control"
+                           value="{{ settings.indent_tolerance }}">
+                </label>
+            </div>
+
+            <div class="grid-2">
+                <label class="field">
+                    <span>Межстрочный интервал (коэф.)</span>
+                    <input type="number" step="0.05" name="line_spacing_ratio" class="input-control"
+                           value="{{ settings.line_spacing_ratio }}">
+                </label>
+                <label class="field">
+                    <span>Допуск интервала</span>
+                    <input type="number" step="0.05" name="line_spacing_tolerance" class="input-control"
+                           value="{{ settings.line_spacing_tolerance }}">
+                </label>
+            </div>
+
+            <div class="grid-2">
+                <label class="field">
+                    <span>Допуск выравнивания (pt)</span>
+                    <input type="number" step="0.5" name="alignment_tolerance" class="input-control"
+                           value="{{ settings.alignment_tolerance }}">
+                </label>
+                <label class="field">
+                    <span>Допуск нулевого отступа (pt)</span>
+                    <input type="number" step="0.5" name="no_indent_tolerance" class="input-control"
+                           value="{{ settings.no_indent_tolerance }}">
+                </label>
+            </div>
+
+            <div class="checkbox-group">
+                <label class="checkbox-item">
+                    <input type="checkbox" name="require_bold_headings" {% if settings.require_bold_headings %}checked{% endif %}>
+                    <span>Требовать полужирное начертание заголовков</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="prohibit_trailing_dots" {% if settings.prohibit_trailing_dots %}checked{% endif %}>
+                    <span>Запрещать точку в конце заголовков и подписей</span>
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" name="prohibit_table_number_sign" {% if settings.prohibit_table_number_sign %}checked{% endif %}>
+                    <span>Запрещать знак «№» в названии таблиц</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" name="action" value="save" class="btn btn-primary">
+            Сохранить параметры
+        </button>
+        <button type="submit" name="action" value="reset" class="btn btn-danger-outline">
+            Сбросить к стандарту
+        </button>
+    </div>
+</form>
+{% endblock %}
